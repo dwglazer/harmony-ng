@@ -1,0 +1,13 @@
+[Unit]
+Description=harmony-ng Bluetooth (BTstack on hci0)
+# hub_btstack takes hci0 for itself (HCI user channel): BlueZ's daemon must not hold it
+Conflicts=bluetooth.service
+After=hciuart.service bluetooth.service hub_daemon.service
+
+[Service]
+ExecStart=/data/harmony/bin/hub_btstack_run.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

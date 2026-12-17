@@ -1,0 +1,17 @@
+[Unit]
+Description=harmony-ng hub daemon (web UI and API on port 8089)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+ExecStartPre=/bin/mkdir -p /data/harmony/config /data/harmony/plugins /tmp/plugins
+ExecStart=/data/harmony/bin/hub_daemon 8089
+Restart=always
+RestartSec=5
+# Plugins are children of hub_daemon: on SIGTERM it stops each itself; the rest of the group
+# gets SIGKILL only after the timeout
+KillMode=mixed
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

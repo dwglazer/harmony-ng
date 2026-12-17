@@ -405,8 +405,9 @@ hub_btstack with the host `gcc`, or with the compiler in `CC` (e.g. `CC=aarch64-
 `build/output/generic-linux`. No MIPS toolchain is needed and `payload/` is left alone. IR goes through
 the kernel's LIRC devices (`payload/source/ir_lirc.c` instead of the Hub's `/dev/i2s` driver): the
 transmitters and the receiver are found by their features, or named with `HARMONY_LIRC_TX` (comma
-separated, in port mask order) and `HARMONY_LIRC_RX`. The rest is still the Hub's platform code;
-nothing installs these binaries yet.
+separated, in port mask order) and `HARMONY_LIRC_RX`. On this platform the operating system keeps the
+network, the hostname, the clock and the updates; `build/generic-linux/install.sh` installs the
+programs and their systemd services. See [docs/GENERIC_LINUX.md](docs/GENERIC_LINUX.md).
 
 The host tools (`build/deploy_hub.py`, `remote/setup_remote.py`, `remote/deploy_remote.py` and the Python tools in `tools/`) need Python 3.13 or newer and stop with a message on an older one.
 
