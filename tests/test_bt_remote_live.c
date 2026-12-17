@@ -153,6 +153,20 @@ int main(void) {
     pthread_t th;
     pthread_create(&th, NULL, listener, NULL);
 
+    /* parse_button: a Consumer Control report (4 bytes) of an onn remote, whose Settings key is
+     * not the B25's usage, and its profile key */
+    const struct { uint8_t r[4]; const char *name; } reports[] = {
+        {{0x96, 0x00, 0x00, 0x00}, "settings"},  /* Homatics B25 */
+        {{0x9F, 0x00, 0x00, 0x00}, "settings"},  /* onn */
+        {{0x9C, 0x01, 0x00, 0x00}, "profile"},   /* onn: AL Logoff */
+        {{0x21, 0x02, 0x00, 0x00}, "assistant"},
+    };
+    for (size_t i = 0; i < sizeof(reports) / sizeof(reports[0]); i++) {
+        const char *b = parse_button(reports[i].r, 4);
+        CHECK(b && strcmp(b, reports[i].name) == 0, "report %02X %02X is %s", reports[i].r[0], reports[i].r[1],
+              reports[i].name);
+    }
+
     dispatch_button_event("up", 1);
     dispatch_button_event("up", 0);
     wait_requests(4);

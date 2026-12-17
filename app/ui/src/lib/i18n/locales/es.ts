@@ -2857,6 +2857,8 @@ const es: Catalog = {
     key_watchlist: 'Lista de seguimiento',
     key_assistant: 'Asistente',
     key_settings: 'Ajustes',
+    key_profile: 'Perfil',
+    other_keys: 'Teclas de otros mandos',
     key_up: 'Arriba',
     key_down: 'Abajo',
     key_left: 'Izquierda',

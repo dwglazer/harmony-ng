@@ -4,10 +4,16 @@ import { describe, expect, it } from 'vitest';
 import { B25_KEYS } from './b25-keys';
 
 describe('B25_KEYS', () => {
-  it('has the 38 keys of the remote, each once', () => {
+  it('has the 38 keys of the remote on the picture, and each key once', () => {
     const ids = B25_KEYS.map((key) => key.id);
-    expect(ids).toHaveLength(38);
-    expect(new Set(ids).size).toBe(38);
+    expect(B25_KEYS.filter((key) => key.box)).toHaveLength(38);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("lists the onn remotes' profile key below the picture", () => {
+    const profile = B25_KEYS.find((key) => key.id === 'profile');
+    expect(profile?.box).toBeUndefined();
+    expect(profile?.nameKey).toBe('b25.key_profile');
   });
 
   it('names each key as hub_btstack reports it', () => {
@@ -28,6 +34,7 @@ describe('B25_KEYS', () => {
 
   it('keeps every key inside the picture', () => {
     for (const { id, box } of B25_KEYS) {
+      if (!box) continue;
       const [left, top, width, height] = box;
       expect(left + width, id).toBeLessThanOrEqual(100);
       expect(top + height, id).toBeLessThanOrEqual(100);

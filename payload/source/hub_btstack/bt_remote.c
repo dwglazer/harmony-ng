@@ -116,7 +116,9 @@ const char *parse_button(const uint8_t *data, uint16_t len) {
         case 0x0078: return "netflix";
         case 0x0079: return "prime_video";
         case 0x007A: return "google_play";
-        case 0x0096: return "settings";
+        case 0x0096: /* Homatics B25 */
+        case 0x009F: return "settings"; /* onn and its replacement remotes */
+        case 0x019C: return "profile"; /* AL Logoff: the onn remotes' profile key */
         case 0x0221: return "assistant";
         case 0x022A: return "watchlist";
         default: return NULL;

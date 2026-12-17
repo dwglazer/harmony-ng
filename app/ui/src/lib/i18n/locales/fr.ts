@@ -2882,6 +2882,8 @@ const fr: Catalog = {
     key_watchlist: 'Liste de favoris',
     key_assistant: 'Assistant',
     key_settings: 'Réglages',
+    key_profile: 'Profil',
+    other_keys: "Touches d'autres télécommandes",
     key_up: 'Haut',
     key_down: 'Bas',
     key_left: 'Gauche',

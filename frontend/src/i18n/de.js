@@ -1279,6 +1279,7 @@ export default {
     "b25_key_ch_up": "Kanal hoch",
     "b25_key_ch_down": "Kanal runter",
     "b25_key_watchlist": "Merkliste",
+    "b25_key_profile": "Profil",
     "pairing_state_off": "Aus",
     "icons_archive_and_list_failed": "Das Symbolarchiv konnte nicht geladen werden, und die Symbolliste ist nicht lesbar",
     "harmony_detail_http_error": "Gerätedetails konnten nicht geladen werden: HTTP {status}",

@@ -15,6 +15,8 @@ const B25_KEYS = [
   ['red', 'Red'], ['green', 'Green'], ['yellow', 'Yellow'], ['blue', 'Blue'],
   ['youtube', 'YouTube'], ['netflix', 'Netflix'], ['prime_video', 'Prime Video'], ['google_play', 'Google Play'],
   ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5'], ['6', '6'], ['7', '7'], ['8', '8'], ['9', '9'], ['0', '0'],
+  // not on the B25: the profile key of the onn remotes
+  ['profile', 'Profile'],
 ];
 
 // Key names in the chosen language; app and brand names and digits stay as printed on the remote
@@ -38,6 +40,7 @@ function b25KeyLabel(id, label) {
     ch_up: t('b25_key_ch_up', 'Channel Up'),
     ch_down: t('b25_key_ch_down', 'Channel Down'),
     watchlist: t('b25_key_watchlist', 'Watchlist'),
+    profile: t('b25_key_profile', 'Profile'),
     red: t('color_red', 'Red'),
     green: t('color_green', 'Green'),
     yellow: t('color_yellow', 'Yellow'),

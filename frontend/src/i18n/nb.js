@@ -1279,6 +1279,7 @@ export default {
     "b25_key_ch_up": "Kanal opp",
     "b25_key_ch_down": "Kanal ned",
     "b25_key_watchlist": "Watchlist",
+    "b25_key_profile": "Profil",
     "pairing_state_off": "Av",
     "icons_archive_and_list_failed": "Kunne ikke laste ned ikonarkivet, og ikonlisten kan ikke leses",
     "harmony_detail_http_error": "Kunne ikke laste inn enhetsdetaljene: HTTP {status}",

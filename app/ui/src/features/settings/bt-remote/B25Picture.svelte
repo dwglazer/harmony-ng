@@ -5,8 +5,9 @@
   import type { KeyState } from './b25-map';
 
   /**
-   * The Homatics B25 with its 38 keys (docs/UI_INVENTORY.md 10.04). Each key shows whether it is
-   * mapped in the context, only by the no-activity default, or not at all, and opens its mapping.
+   * The Homatics B25 with its 38 keys (docs/UI_INVENTORY.md 10.04), then the keys of other remotes
+   * that the B25 lacks, in a row below it. Each key shows whether it is mapped in the context, only
+   * by the no-activity default, or not at all, and opens its mapping.
    */
   interface Props {
     /** What the key does in the context, for its name: null when it is not mapped. */
@@ -15,6 +16,9 @@
   }
 
   let { describe, onpick }: Props = $props();
+
+  const onPicture = B25_KEYS.filter((key) => key.box);
+  const others = B25_KEYS.filter((key) => !key.box);
 
   function label(key: B25Key): string {
     const { state, action } = describe(key);
@@ -31,8 +35,8 @@
 </ul>
 
 <div class="remote" role="group" aria-label={t('b25.picture')}>
-  {#each B25_KEYS as key (key.id)}
-    {@const [left, top, width, height] = key.box}
+  {#each onPicture as key (key.id)}
+    {@const [left, top, width, height] = key.box!}
     <button
       type="button"
       class="key {key.shape} {describe(key).state}"
@@ -55,6 +59,27 @@
     </button>
   {/each}
 </div>
+
+{#if others.length}
+  <div class="others" role="group" aria-labelledby="b25-other-keys">
+    <span id="b25-other-keys">{t('b25.other_keys')}</span>
+    {#each others as key (key.id)}
+      <button
+        type="button"
+        class="key other {key.shape} {describe(key).state}"
+        data-key={key.id}
+        aria-label={label(key)}
+        onclick={() => onpick(key)}
+      >
+        {#if key.icon}
+          <Icon paths={key.icon} size={20} />
+        {:else if key.text}
+          <span aria-hidden="true">{key.text}</span>
+        {/if}
+      </button>
+    {/each}
+  </div>
+{/if}
 
 <style>
   .remote {
@@ -85,6 +110,22 @@
     transition:
       background var(--dur-short) var(--ease-standard),
       opacity var(--dur-short) var(--ease-standard);
+  }
+
+  .others {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+    font-size: var(--size-subtitle);
+  }
+
+  /* the B25's small round key, as on the picture at its full width */
+  .other {
+    position: static;
+    width: 48px;
+    height: 48px;
   }
 
   .legend {

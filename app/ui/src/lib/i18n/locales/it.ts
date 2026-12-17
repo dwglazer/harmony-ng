@@ -2856,6 +2856,8 @@ const it: Catalog = {
     key_watchlist: 'Lista da guardare',
     key_assistant: 'Assistente',
     key_settings: 'Impostazioni',
+    key_profile: 'Profilo',
+    other_keys: 'Tasti di altri telecomandi',
     key_up: 'Su',
     key_down: 'Giù',
     key_left: 'Sinistra',

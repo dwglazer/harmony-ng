@@ -1279,6 +1279,7 @@ export default {
     "b25_key_ch_up": "Kanaal omhoog",
     "b25_key_ch_down": "Kanaal omlaag",
     "b25_key_watchlist": "Kijklijst",
+    "b25_key_profile": "Profiel",
     "pairing_state_off": "Uit",
     "icons_archive_and_list_failed": "Het pictogramarchief kon niet worden gedownload en de pictogramlijst is niet leesbaar",
     "harmony_detail_http_error": "Apparaatgegevens laden mislukt: HTTP {status}",
