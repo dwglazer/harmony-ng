@@ -2836,6 +2836,8 @@ const de: Catalog = {
     key_watchlist: 'Merkliste',
     key_assistant: 'Assistent',
     key_settings: 'Einstellungen',
+    key_profile: 'Profil',
+    other_keys: 'Tasten anderer Fernbedienungen',
     key_up: 'Hoch',
     key_down: 'Runter',
     key_left: 'Links',

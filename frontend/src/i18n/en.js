@@ -1279,6 +1279,7 @@ export default {
     "b25_key_ch_up": "Channel Up",
     "b25_key_ch_down": "Channel Down",
     "b25_key_watchlist": "Watchlist",
+    "b25_key_profile": "Profile",
     "pairing_state_off": "Off",
     "icons_archive_and_list_failed": "Could not download the icon archive, and the icon list cannot be read",
     "harmony_detail_http_error": "Failed to load device details: HTTP {status}",

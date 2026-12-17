@@ -12,6 +12,7 @@ import assistant from '@phosphor-icons/core/assets/regular/microphone.svg?raw';
 import minus from '@phosphor-icons/core/assets/regular/minus.svg?raw';
 import plus from '@phosphor-icons/core/assets/regular/plus.svg?raw';
 import power from '@phosphor-icons/core/assets/regular/power.svg?raw';
+import profile from '@phosphor-icons/core/assets/regular/user.svg?raw';
 import input from '@phosphor-icons/core/assets/regular/sign-in.svg?raw';
 import mute from '@phosphor-icons/core/assets/regular/speaker-simple-x.svg?raw';
 import liveTv from '@phosphor-icons/core/assets/regular/television-simple.svg?raw';
@@ -35,7 +36,8 @@ export interface B25Key {
   readonly icon?: readonly string[];
   readonly shape: B25KeyShape;
   readonly colour?: 'red' | 'green' | 'yellow' | 'blue';
-  readonly box: readonly [left: number, top: number, width: number, height: number];
+  /** Where it is on the B25; a key of another remote that the B25 lacks has none. */
+  readonly box?: readonly [left: number, top: number, width: number, height: number];
 }
 
 const icon = (svg: string) => phosphorPaths(svg);
@@ -47,7 +49,10 @@ const row = (top: number, keys: [string, MessageKey | undefined, number][]) =>
     box: [left, top, 14.7, 3.7],
   }));
 
-/** The 38 keys, top to bottom, as the remote has them. */
+/**
+ * The B25's 38 keys, top to bottom, as the remote has them, then the keys of other Google TV
+ * style remotes that the B25 lacks (shown below the picture): the profile key of the onn remotes.
+ */
 export const B25_KEYS: readonly B25Key[] = [
   {
     id: 'power',
@@ -226,6 +231,7 @@ export const B25_KEYS: readonly B25Key[] = [
   { id: 'netflix', text: 'Netflix', shape: 'app', box: [54.5, 88.3, 33.5, 3.8] },
   { id: 'prime_video', text: 'Prime Video', shape: 'app', box: [12.6, 93.6, 33.5, 3.8] },
   { id: 'google_play', text: 'Google Play', shape: 'app', box: [54.5, 93.6, 33.5, 3.8] },
+  { id: 'profile', nameKey: 'b25.key_profile', icon: icon(profile), shape: 'round' },
 ];
 
 /** The key's name in the user's language, or what is printed on it. */

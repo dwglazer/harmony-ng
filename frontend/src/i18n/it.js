@@ -1279,6 +1279,7 @@ export default {
     "b25_key_ch_up": "Canale su",
     "b25_key_ch_down": "Canale giù",
     "b25_key_watchlist": "Lista dei preferiti",
+    "b25_key_profile": "Profilo",
     "pairing_state_off": "Disattivato",
     "icons_archive_and_list_failed": "Impossibile scaricare l'archivio delle icone e l'elenco delle icone non è leggibile",
     "harmony_detail_http_error": "Impossibile caricare i dettagli del dispositivo: HTTP {status}",

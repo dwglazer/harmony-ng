@@ -1096,7 +1096,9 @@
     "wifi_country_apply",
     "wifi_country_desc",
     "wifi_country_saving",
-    "wifi_country_saved"
+    "wifi_country_saved",
+    "btn_profile",
+    "b25_other_keys"
   ],
   "fr": [
     "map_action_help",
@@ -2191,7 +2193,9 @@
     "wifi_country_apply",
     "wifi_country_desc",
     "wifi_country_saving",
-    "wifi_country_saved"
+    "wifi_country_saved",
+    "btn_profile",
+    "b25_other_keys"
   ],
   "nl": [
     "map_action_help",
@@ -3289,7 +3293,9 @@
     "wifi_country_apply",
     "wifi_country_desc",
     "wifi_country_saving",
-    "wifi_country_saved"
+    "wifi_country_saved",
+    "btn_profile",
+    "b25_other_keys"
   ],
   "es": [
     "map_action_help",
@@ -4387,7 +4393,9 @@
     "wifi_country_apply",
     "wifi_country_desc",
     "wifi_country_saving",
-    "wifi_country_saved"
+    "wifi_country_saved",
+    "btn_profile",
+    "b25_other_keys"
   ],
   "it": [
     "map_action_help",
@@ -5485,7 +5493,9 @@
     "wifi_country_apply",
     "wifi_country_desc",
     "wifi_country_saving",
-    "wifi_country_saved"
+    "wifi_country_saved",
+    "btn_profile",
+    "b25_other_keys"
   ],
   "nb": [
     "plg_upload_too_large",
@@ -7826,7 +7836,9 @@
     "wifi_country_apply",
     "wifi_country_desc",
     "wifi_country_saving",
-    "wifi_country_saved"
+    "wifi_country_saved",
+    "btn_profile",
+    "b25_other_keys"
   ],
   "nn": [
     "plg_upload_too_large",
@@ -10167,6 +10179,8 @@
     "wifi_country_apply",
     "wifi_country_desc",
     "wifi_country_saving",
-    "wifi_country_saved"
+    "wifi_country_saved",
+    "btn_profile",
+    "b25_other_keys"
   ]
 }

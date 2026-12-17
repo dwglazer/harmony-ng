@@ -2748,6 +2748,8 @@ const en = {
     key_watchlist: 'Watchlist',
     key_assistant: 'Assistant',
     key_settings: 'Settings',
+    key_profile: 'Profile',
+    other_keys: 'Keys of other remotes',
     key_up: 'Up',
     key_down: 'Down',
     key_left: 'Left',

@@ -2813,6 +2813,8 @@ const nl: Catalog = {
     key_watchlist: 'Kijklijst',
     key_assistant: 'Assistent',
     key_settings: 'Instellingen',
+    key_profile: 'Profiel',
+    other_keys: 'Toetsen van andere afstandsbedieningen',
     key_up: 'Omhoog',
     key_down: 'Omlaag',
     key_left: 'Links',

@@ -2782,6 +2782,8 @@ const nn: Catalog = {
     key_watchlist: 'Watchlist',
     key_assistant: 'Assistent',
     key_settings: 'Innstillingar',
+    key_profile: 'Profil',
+    other_keys: 'Tastar på andre fjernkontrollar',
     key_up: 'Opp',
     key_down: 'Ned',
     key_left: 'Venstre',
