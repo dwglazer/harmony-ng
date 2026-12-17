@@ -1,5 +1,6 @@
 #define _GNU_SOURCE
 #include "http_server.h"
+#include "platform.h"
 #include "http_util.h"
 #include "http_auth.h"
 #include "http_api_activities.h"
@@ -693,6 +694,13 @@ static void http_process_request(int client_fd, const char *req) {
             close(client_fd);
             return;
         }
+    }
+
+    /* A generic Linux board: the network, the updates and the clock are the operating system's */
+    if (platform_route_unavailable(method, clean_path)) {
+        send_json_error(client_fd, 501, "Not available on this platform: the operating system manages it");
+        close(client_fd);
+        return;
     }
 
     /* Dispatch to modular route handlers */

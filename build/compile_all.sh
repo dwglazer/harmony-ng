@@ -104,6 +104,8 @@ CFLAGS="-Wall -Os -flto -s -DNDEBUG -ffunction-sections -fdata-sections -Wl,--gc
 # The commit the Hub reports (/api/status and the OTA status said "dev" for every release)
 GIT_COMMIT=$(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null || echo dev)
 CFLAGS="$CFLAGS -DHARMONY_COMMIT=\"$GIT_COMMIT\""
+# generic-linux: the OS owns the network, hostname, clock and updates (payload/source/platform.h)
+[ "$GENERIC_LINUX" = 1 ] && CFLAGS="$CFLAGS -DHARMONY_GENERIC_LINUX"
 # Binaries newer than this stamp were built by this run (see "Copying binaries" below)
 BUILD_STAMP="$OUT/.build_stamp"
 : > "$BUILD_STAMP"
