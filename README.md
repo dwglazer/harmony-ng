@@ -399,6 +399,12 @@ bash build/build_kernel6.sh && bash build/build_rootfs6.sh
 python3 build/build_webui.py --ui legacy
 ```
 
+For a Linux host with glibc instead of a Hub (work in progress towards a Raspberry Pi platform),
+`./build/compile_all.sh generic-linux` builds hub_daemon, hub_fetch (with `lib/libbearssl.so.0`) and
+hub_btstack with the host `gcc`, or with the compiler in `CC` (e.g. `CC=aarch64-linux-gnu-gcc`), into
+`build/output/generic-linux`. No MIPS toolchain is needed and `payload/` is left alone. These binaries
+still contain the Hub's IR driver and platform code; nothing installs them yet.
+
 The host tools (`build/deploy_hub.py`, `remote/setup_remote.py`, `remote/deploy_remote.py` and the Python tools in `tools/`) need Python 3.13 or newer and stop with a message on an older one.
 
 Deploy to Hub over SSH:

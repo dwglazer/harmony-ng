@@ -19,12 +19,17 @@ fi
 # uClibc-ng 1.0.24 for the stock 2.6 rescue hub_util). Missing: stop (for a MIPS target). No
 # unversioned fallback and no glibc fallback: either would silently build the wrong C-library ABI.
 # The remote (ARM) and apk targets need no MIPS toolchain (build_remote picks the ARM one itself).
+# generic-linux builds for a Linux host with glibc instead of a Hub (see below): no MIPS either.
+GENERIC_LINUX=0
 case "${1:-all}" in
     remote|elite|apk) NEEDS_MIPS=0 ;;
+    generic-linux) NEEDS_MIPS=0; GENERIC_LINUX=1 ;;
     *) NEEDS_MIPS=1 ;;
 esac
 TC_VER="${TOOLCHAIN_VER:-2026.08-1}"
-if [ "$TC_VER" = "2017.05" ]; then
+if [ "$GENERIC_LINUX" = 1 ]; then
+    TC_CANDIDATES=""
+elif [ "$TC_VER" = "2017.05" ]; then
     TC_CANDIDATES="$SCRIPT_DIR/toolchains/mips32--uclibc--stable"
 else
     TC_CANDIDATES="$SCRIPT_DIR/toolchains/mips32--uclibc--stable-$TC_VER"
@@ -48,6 +53,19 @@ if [ -z "${CC:-}" ] && [ "$NEEDS_MIPS" = 1 ]; then
     CC="mips-buildroot-linux-uclibc-gcc"
     STRIP="mips-buildroot-linux-uclibc-strip"
     command -v "$CC" >/dev/null 2>&1 || { echo "[!] $CC not found in $TC_ROOT/bin" >&2; exit 1; }
+fi
+# generic-linux: hub_daemon, hub_fetch and hub_btstack for a Linux host with glibc (a Raspberry Pi,
+# a PC), with the host gcc or the CC given (a cross compiler such as aarch64-linux-gnu-gcc). Its
+# own output folder: payload/bin and payload/lib only ever hold the Hub's binaries.
+LIBC_SO="libc.so.0"
+if [ "$GENERIC_LINUX" = 1 ]; then
+    CC="${CC:-gcc}"
+    command -v "$CC" >/dev/null 2>&1 || { echo "[!] $CC not found" >&2; exit 1; }
+    [ -z "${STRIP:-}" ] && STRIP="${CC%gcc}strip"
+    LIBC_SO="libc.so.6"
+    OUT="$SCRIPT_DIR/output/generic-linux"
+    BIN="$OUT/bin"
+    echo "[-] generic-linux: $CC ($("$CC" -dumpmachine))"
 fi
 if [ -z "${STRIP:-}" ]; then
     STRIP="strip"
@@ -75,6 +93,9 @@ fi
 # Only for 2026.08-1: gcc 5.4 (2017.05, the rescue hub_util) builds non-PIE and knows neither.
 NOPIE="-no-pie -Wl,-z,max-page-size=4096"
 [ "$TC_VER" = "2017.05" ] && NOPIE=""
+# generic-linux keeps the host's defaults: a 4 KB max page size would not load on a 16 KB-page
+# kernel (Raspberry Pi 5)
+[ "$GENERIC_LINUX" = 1 ] && NOPIE=""
 CFLAGS="-Wall -Os -flto -s -DNDEBUG -ffunction-sections -fdata-sections -Wl,--gc-sections $NOPIE"
 [ "${LINK:-dynamic}" = static ] && CFLAGS="$CFLAGS -static"
 # The commit the Hub reports (/api/status and the OTA status said "dev" for every release)
@@ -117,6 +138,10 @@ BEARSSL_OUT="$SCRIPT_DIR/tmp/bearssl_mips"
 BEARSSL_SONAME="libbearssl.so.0"
 BEARSSL_EXPORTS="$SCRIPT_DIR/bearssl_exports.txt"
 LIB="$REPO_ROOT/payload/lib"
+if [ "$GENERIC_LINUX" = 1 ]; then
+    BEARSSL_OUT="$SCRIPT_DIR/tmp/bearssl_generic-linux"
+    LIB="$OUT/lib"
+fi
 # The platform (payload/source/ota_source.h) a compiler builds for: v4-time64 when its C library
 # has 64-bit time_t (uClibc-ng 1.0.59), else v4. The publish scripts put it in the signed manifest.
 platform_of() {
@@ -134,8 +159,8 @@ uclibc_version_of() {
 }
 # The MIPS build's platform ($OUT/platform), for every toolchain: a 2017.05 build into
 # build/output must not leave a v4-time64 there (deploy_hub.py trusts it). The static rescue
-# hub_util has its own $OUT.
-if [ -n "${CC:-}" ]; then
+# hub_util has its own $OUT. Not for generic-linux: no Hub platform, no OTA manifest.
+if [ -n "${CC:-}" ] && [ "$GENERIC_LINUX" = 0 ]; then
     platform_of "$CC" > "$OUT/platform"
     # the uClibc-ng version, HARMONY_REMOTE_LIBC_ID of these binaries (ota_source.h): the remote's
     # shared-library image must link the same one (scripts/publish_ota.py check_shared_libc)
@@ -180,7 +205,7 @@ build_bearssl() {
     { echo "{ global:"; grep -v '^#' "$BEARSSL_EXPORTS" | sed '/^$/d; s/$/;/'; echo "local: *; };"; } > "$BEARSSL_OUT/exports.map"
     "$CC" -shared -s -Wl,--gc-sections -Wl,--version-script="$BEARSSL_OUT/exports.map" \
         -Wl,-soname,"$BEARSSL_SONAME" -o "$LIB/$BEARSSL_SONAME" "$BEARSSL_OUT"/pic/*.o
-    check_needed "$LIB/$BEARSSL_SONAME" "libc.so.0 "
+    check_needed "$LIB/$BEARSSL_SONAME" "$LIBC_SO "
     echo "$stamp" > "$BEARSSL_OUT/stamp"
     echo "[+] $BEARSSL_SONAME: $(wc -c < "$LIB/$BEARSSL_SONAME") bytes"
 }
@@ -193,7 +218,7 @@ build_fetch() {
         -Wl,--gc-sections $NOPIE -Ipayload/source -I"$BEARSSL_DIR/inc" -o "$BIN/hub_fetch" \
         payload/source/hub_fetch.c payload/source/tls_client.c payload/source/http_client.c \
         -L"$LIB" -l:"$BEARSSL_SONAME"
-    check_needed "$BIN/hub_fetch" "$BEARSSL_SONAME libc.so.0 "
+    check_needed "$BIN/hub_fetch" "$BEARSSL_SONAME $LIBC_SO "
 }
 
 build_util() {
@@ -289,7 +314,11 @@ build_daemon() {
 
 build_btstack() {
     echo "[-] Building hub_btstack..."
-    sh "$SCRIPT_DIR/build_btstack.sh"
+    if [ "$GENERIC_LINUX" = 1 ]; then
+        CC="$CC" STRIP="$STRIP" sh "$SCRIPT_DIR/build_btstack.sh" generic-linux
+    else
+        sh "$SCRIPT_DIR/build_btstack.sh"
+    fi
 }
 
 build_sync() {
@@ -467,6 +496,11 @@ case "$TARGET" in
         build_fetch
         build_rf
         ;;
+    generic-linux)
+        build_daemon
+        build_fetch
+        build_btstack
+        ;;
     all)
         build_util
         build_daemon
@@ -476,7 +510,7 @@ case "$TARGET" in
         ;;
     *)
         echo "Unknown target: $TARGET"
-        echo "Usage: $0 [all|hub|daemon|util|fetch|bearssl|sntp|btstack|rf|remote|apk] (elite = remote)"
+        echo "Usage: $0 [all|hub|daemon|util|fetch|bearssl|sntp|btstack|rf|remote|apk|generic-linux] (elite = remote)"
         exit 1
         ;;
 esac

@@ -10,8 +10,19 @@ OUT="$SCRIPT_DIR/output"
 # against the toolchain's shared uClibc-ng 1.0.59 (Bootlin 2026.08-1), the Linux 6.18 Hub system's C library
 TMP="$SCRIPT_DIR/tmp"
 BTSTACK_DIR="$TMP/btstack"
+# "generic-linux" (compile_all.sh generic-linux): a Linux host with glibc, the host gcc or the CC
+# given, and that target's output folder: payload/bin only ever holds the Hub's binaries
+GENERIC_LINUX=0
+if [ "${1:-}" = generic-linux ]; then
+    GENERIC_LINUX=1
+    OUT="$SCRIPT_DIR/output/generic-linux"
+    BIN="$OUT/bin"
+    CC="${CC:-gcc}"
+fi
 
-if [ "${TOOLCHAIN_VER:-}" = "2017.05" ]; then
+if [ "$GENERIC_LINUX" = 1 ]; then
+    TC_CANDIDATES=""
+elif [ "${TOOLCHAIN_VER:-}" = "2017.05" ]; then
     TC_CANDIDATES="$SCRIPT_DIR/toolchains/mips32--uclibc--stable"
 else
     TC_CANDIDATES="$SCRIPT_DIR/toolchains/mips32--uclibc--stable-2026.08-1"
@@ -34,6 +45,7 @@ if ! command -v "$CC" >/dev/null 2>&1; then
 fi
 if [ -z "${STRIP:-}" ]; then
     STRIP="strip"
+    [ "$GENERIC_LINUX" = 1 ] && STRIP="${CC%gcc}strip"
 fi
 
 mkdir -p "$BIN" "$OUT" "$TMP"
@@ -72,7 +84,11 @@ else
 fi
 # <<< patch step
 
-echo "=== Compiling hub_btstack for MIPS32 ==="
+if [ "$GENERIC_LINUX" = 1 ]; then
+    echo "=== Compiling hub_btstack for $("$CC" -dumpmachine) ==="
+else
+    echo "=== Compiling hub_btstack for MIPS32 ==="
+fi
 
 cd "$REPO_ROOT"
 
@@ -81,6 +97,9 @@ INCLUDES="-Ipayload/source/hub_btstack -Ipayload/source -Ibuild/tmp/btstack/src 
 # -no-pie and the page size: gcc 15 (2026.08-1) defaults to PIE; gcc 5.4 (2017.05) knows neither
 NOPIE="-no-pie -Wl,-z,max-page-size=4096"
 [ "${TOOLCHAIN_VER:-}" = "2017.05" ] && NOPIE=""
+# generic-linux keeps the host's defaults: a 4 KB max page size would not load on a 16 KB-page
+# kernel (Raspberry Pi 5)
+[ "$GENERIC_LINUX" = 1 ] && NOPIE=""
 CFLAGS="-Os -Wall -Wextra -Wno-unused-parameter -Wno-unused-function -static -DNDEBUG -ffunction-sections -fdata-sections -Wl,--gc-sections $NOPIE"
 CFLAGS=$(echo "$CFLAGS" | sed "s/ -static//")
 
