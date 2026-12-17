@@ -58,11 +58,14 @@ fi
 # a PC), with the host gcc or the CC given (a cross compiler such as aarch64-linux-gnu-gcc). Its
 # own output folder: payload/bin and payload/lib only ever hold the Hub's binaries.
 LIBC_SO="libc.so.0"
+IR_SRC="payload/source/ir_i2s.c"
 if [ "$GENERIC_LINUX" = 1 ]; then
     CC="${CC:-gcc}"
     command -v "$CC" >/dev/null 2>&1 || { echo "[!] $CC not found" >&2; exit 1; }
     [ -z "${STRIP:-}" ] && STRIP="${CC%gcc}strip"
     LIBC_SO="libc.so.6"
+    # IR through the kernel's LIRC devices (/dev/lirc*) instead of the Hub's /dev/i2s
+    IR_SRC="payload/source/ir_lirc.c"
     OUT="$SCRIPT_DIR/output/generic-linux"
     BIN="$OUT/bin"
     echo "[-] generic-linux: $CC ($("$CC" -dumpmachine))"
@@ -276,7 +279,7 @@ build_daemon() {
         payload/source/resource_cache.c \
         payload/source/cJSON.c \
         payload/source/ir_encoder.c \
-        payload/source/ir_i2s.c \
+        $IR_SRC \
         payload/source/hw_action.c \
         payload/source/hw_hold.c \
         payload/source/hw_macro.c \

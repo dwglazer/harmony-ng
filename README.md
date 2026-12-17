@@ -402,8 +402,11 @@ python3 build/build_webui.py --ui legacy
 For a Linux host with glibc instead of a Hub (work in progress towards a Raspberry Pi platform),
 `./build/compile_all.sh generic-linux` builds hub_daemon, hub_fetch (with `lib/libbearssl.so.0`) and
 hub_btstack with the host `gcc`, or with the compiler in `CC` (e.g. `CC=aarch64-linux-gnu-gcc`), into
-`build/output/generic-linux`. No MIPS toolchain is needed and `payload/` is left alone. These binaries
-still contain the Hub's IR driver and platform code; nothing installs them yet.
+`build/output/generic-linux`. No MIPS toolchain is needed and `payload/` is left alone. IR goes through
+the kernel's LIRC devices (`payload/source/ir_lirc.c` instead of the Hub's `/dev/i2s` driver): the
+transmitters and the receiver are found by their features, or named with `HARMONY_LIRC_TX` (comma
+separated, in port mask order) and `HARMONY_LIRC_RX`. The rest is still the Hub's platform code;
+nothing installs these binaries yet.
 
 The host tools (`build/deploy_hub.py`, `remote/setup_remote.py`, `remote/deploy_remote.py` and the Python tools in `tools/`) need Python 3.13 or newer and stop with a message on an older one.
 
